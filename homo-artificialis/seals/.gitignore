@@ -1,0 +1,2 @@
+# Seal files hold private meanings and salts. Never commit them before they are opened.
+*-seal.txt

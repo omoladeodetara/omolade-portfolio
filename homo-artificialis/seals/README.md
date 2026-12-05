@@ -46,12 +46,14 @@ a fake text with the same first 8 can be made on a laptop in hours. The full 64 
 
 1. Open the painting's seal file (kept privately, never in this repository). Write the date, the
    previous seal (or "none (first link in the chain)") and the meaning. Do not touch the Salt line.
-2. Save it as plain UTF-8 text and never edit it again.
+2. Save it as plain UTF-8 text with LF line endings and no BOM, and never edit or re-save it
+   again. Opening and saving it in another editor can change invisible bytes and break the seal.
 3. Run `python3 seal.py AE-011-seal.txt`. It prints both fingerprints, writes the ledger line and,
    if the OpenTimestamps client is installed (`pip install opentimestamps-client`), stamps the file.
 4. Copy the `.ots` file it makes into `proofs/` in this repository.
-5. Commit and push the ledger line and the `.ots` file the same day. The commit date and the
-   timestamp in the Bitcoin record both prove the date.
+5. Commit and push the ledger line and the `.ots` file the same day. The commit is a public copy
+   that can't be lost; the date proof is the OpenTimestamps record (git dates alone can be set
+   by hand, so they don't prove anything on their own).
 6. Write the full SHA-256 on the back of the canvas and give it to the label.
 7. Keep two private copies of the seal file in different places. Losing it means the meaning can
    never be proven.
@@ -69,4 +71,6 @@ the browser: drop the file, download the .ots. The site only sees the fingerprin
 
 ## Never commit
 
-The seal text files themselves, before they are opened. The `.gitignore` here refuses `*-seal.txt`.
+The seal text files themselves, before they are opened. The repository's `.gitignore` hides
+`*-seal.txt` files from `git add`, but `git add -f` would still add one, so check `git status`
+before every commit.

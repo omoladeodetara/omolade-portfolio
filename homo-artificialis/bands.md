@@ -5,7 +5,8 @@ Someone with the key reads the word. It is an art layer, not security: anyone wi
 
 ## The key (from the Atlas of Echoes Echo Cipher Key)
 
-Number the letters A = 0 to Z = 25. For each letter:
+Number the letters A = 0 to Z = 25. Bands use plain A to Z: accents and tone marks are dropped
+(Rántí is painted as RANTI). For each letter:
 
 - **Lane** (how high the fragment sits) = the remainder after dividing by 7, read as a note:
   0 A, 1 B, 2 C, 3 D, 4 E, 5 F, 6 G. The seven lanes run C (bottom), D, E, F, G, A, B (top).
@@ -31,17 +32,11 @@ Example: R is 17. 17 = 2 × 7 + 3, so lane D with 2 notches.
 
 A space is an empty cell. A copper dot on the leftmost fragment means the band reads right to left (rule F9).
 A bus (rule C7) is the other form: eight thin traces carry a word as ASCII bytes, for example
-SAND = 01010011 01000001 01001110 01000100.
+SAND = 01010011 01000001 01001110 01000100. In this series the top trace carries the first
+(most significant) bit of each byte, and the bytes run left to right, one letter per segment.
 
 ## Bands in show 1
 
-| Work | Word | Note |
-|---|---|---|
-| AE-011 Rántí ẹran-ara (Clay and breath) | RANTI | |
-| AE-014 Seth | SETH | |
-| AE-017 The Machine World | SAND | as a bus |
-| AE-018 The Correction | THE CORRECTION | reversed, copper dot |
-| AE-020 The Trees Came Back | LIFE RETURNS | |
-| AE-007 Portrait With No One In It | MAYBE I BE ONE OF DI NEW LIFE | |
-
-Stencils at real size are kept in the studio files (bands/AE-0xx-band.svg).
+Six works in show 1 carry a band or bus: AE-007, AE-011, AE-014, AE-017, AE-018 and AE-020.
+Their words are not listed here, so the bands stay for viewers to read off the paintings.
+Stencils at real size are kept in the private studio files.

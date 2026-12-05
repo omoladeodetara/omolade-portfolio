@@ -25,3 +25,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Homo artificialis seal files hold private meanings and salts. Never commit them before they are opened.
+**/*-seal.txt

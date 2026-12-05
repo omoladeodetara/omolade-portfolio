@@ -23,15 +23,32 @@ if "YYYY-MM-DD" in text or "WRITE YOUR HIDDEN MEANING" in text or "PASTE THE FIN
 sha256 = hashlib.sha256(data).hexdigest()
 sha3 = hashlib.sha3_256(data).hexdigest()
 work = (re.search(r"AE-\d{3}", f.name) or re.search(r"AE-\d{3}", text)).group(0)
-sealed = (re.search(r"^Sealed:\s*(\S+)", text, re.M) or [None, datetime.date.today().isoformat()])[1]
-prev = (re.search(r"^Previous seal:\s*(.+)$", text, re.M) or [None, ""])[1].strip()
-title = a.title or (re.search(r"^Painting:\s*AE-\d{3}\s*(.+)$", text, re.M) or [None, ""])[1].strip()
+# [ \t] only, so a blank field can never swallow the next line (the private meaning).
+sealed = (re.search(r"^Sealed:[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*$", text, re.M) or [None, datetime.date.today().isoformat()])[1]
+prev = (re.search(r"^Previous seal:[ \t]*([^\n]*)$", text, re.M) or [None, ""])[1].strip()
+if not (re.fullmatch(r"[0-9a-f]{64}", prev) or prev.lower().startswith("none")):
+    sys.exit("Previous seal must be a 64-character fingerprint or 'none (first link in the chain)'.")
+title = a.title or (re.search(r"^Painting:[ \t]*AE-\d{3}[ \t]*([^\n]*)$", text, re.M) or [None, ""])[1].strip()
 
 print(f"{work}  {title}")
 print(f"SHA-256   {sha256}")
 print(f"SHA3-256  {sha3}")
 print(f"Paint near the signature (optional): {sha256[:8]}")
 
+if shutil.which("ots"):
+    ots = pathlib.Path(str(f) + ".ots")
+    if ots.exists():
+        sys.exit(f"{ots.name} already exists beside the file. Move it away and run again, so an old proof is never reused.")
+    r = subprocess.run(["ots", "stamp", str(f)], check=False)
+    if r.returncode != 0 or not ots.exists():
+        sys.exit("OpenTimestamps stamping failed. Nothing was copied. Try again or use https://opentimestamps.org.")
+    else:
+        (here / "proofs").mkdir(exist_ok=True)
+        shutil.copy(ots, here / "proofs" / ots.name)
+        print(f"Stamped. Proof copied to proofs/{ots.name}. Run `ots upgrade` on it in a few hours.")
+else:
+    print("OpenTimestamps client not installed: pip install opentimestamps-client,")
+    print("or drop the file on https://opentimestamps.org and save the .ots into proofs/.")
 ledger = here / "ledger.md"
 row = f"| {work} | {title} | {sealed} | `{sha256}` | `{sha3}` | {prev[:64]} | proofs/{f.name}.ots |\n"
 if sha256 in ledger.read_text(encoding="utf-8"):
@@ -41,14 +58,4 @@ else:
         out.write(row)
     print("Added to ledger.md")
 
-if shutil.which("ots"):
-    subprocess.run(["ots", "stamp", str(f)], check=False)
-    ots = pathlib.Path(str(f) + ".ots")
-    if ots.exists():
-        (here / "proofs").mkdir(exist_ok=True)
-        shutil.copy(ots, here / "proofs" / ots.name)
-        print(f"Stamped. Proof copied to proofs/{ots.name}. Run `ots upgrade` on it in a few hours.")
-else:
-    print("OpenTimestamps client not installed: pip install opentimestamps-client,")
-    print("or drop the file on https://opentimestamps.org and save the .ots into proofs/.")
 print("Now commit ledger.md and the proof the same day.")

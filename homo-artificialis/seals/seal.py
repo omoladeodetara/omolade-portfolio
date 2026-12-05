@@ -23,8 +23,8 @@ if "YYYY-MM-DD" in text or "WRITE YOUR HIDDEN MEANING" in text or "PASTE THE FIN
 if data.startswith(b"\xef\xbb\xbf") or b"\r" in data:
     sys.exit("Save the file as UTF-8 with LF line endings and no BOM before sealing.")
 lines = [l for l in text.splitlines() if l.strip()]
-salt = re.fullmatch(r"Salt:[ \t]*(\S{24,})", lines[-1]) if lines else None
-if not salt:
+salt = re.fullmatch(r"Salt:[ \t]*(.+?)[ \t]*", lines[-1]) if lines else None
+if not salt or len(re.sub(r"\s", "", salt.group(1))) < 24:
     sys.exit("The last line must be the Salt line from the studio file (at least 24 characters). It stops guessing.")
 
 sha256 = hashlib.sha256(data).hexdigest()
@@ -34,9 +34,12 @@ if not m:
     sys.exit("No AE number found in the file name or the Painting line.")
 work = m.group(0)
 # [ \t] only, so a blank field can never swallow the next line (the private meaning).
-sealed = (re.search(r"^Sealed:[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*$", text, re.M) or [None, datetime.date.today().isoformat()])[1]
+ms = re.search(r"^Sealed:[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*$", text, re.M)
+if not ms:
+    sys.exit("The Sealed line must be a date in YYYY-MM-DD form.")
+sealed = ms.group(1)
 prev = (re.search(r"^Previous seal:[ \t]*([^\n]*)$", text, re.M) or [None, ""])[1].strip()
-if not (re.fullmatch(r"[0-9a-f]{64}", prev) or prev.lower().startswith("none")):
+if not (re.fullmatch(r"[0-9a-f]{64}", prev) or prev in ("none", "none (first link in the chain)")):
     sys.exit("Previous seal must be a 64-character fingerprint or 'none (first link in the chain)'.")
 title = a.title or (re.search(r"^Painting:[ \t]*AE-\d{3}[ \t]*([^\n]*)$", text, re.M) or [None, ""])[1].strip()
 

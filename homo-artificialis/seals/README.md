@@ -52,7 +52,7 @@ a fake text with the same first 8 can be made on a laptop in hours. The full 64 
    if the OpenTimestamps client is installed (`pip install opentimestamps-client`), stamps the file.
 4. Copy the `.ots` file it makes into `proofs/` in this repository.
 5. Commit and push the ledger line and the `.ots` file the same day. The commit is a public copy
-   that can't be lost; the date proof is the OpenTimestamps record (git dates alone can be set
+   that is hard to lose; the date proof is the OpenTimestamps record (git dates alone can be set
    by hand, so they don't prove anything on their own).
 6. Write the full SHA-256 on the back of the canvas and give it to the label.
 7. Keep two private copies of the seal file in different places. Losing it means the meaning can
@@ -71,6 +71,6 @@ the browser: drop the file, download the .ots. The site only sees the fingerprin
 
 ## Never commit
 
-The seal text files themselves, before they are opened. The repository's `.gitignore` hides
+The seal text files themselves. When a meaning is opened, show the file directly; it never needs to be in this repository. The repository's `.gitignore` hides
 `*-seal.txt` files from `git add`, but `git add -f` would still add one, so check `git status`
 before every commit.
